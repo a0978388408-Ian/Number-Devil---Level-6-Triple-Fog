@@ -1,0 +1,417 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>😈 Number Devil - Level 6: Triple Fog</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'PingFang TC', 'Microsoft JhengHei', -apple-system, sans-serif;
+      background: linear-gradient(-45deg, #1f0b18, #350d22, #4d102a, #260819);
+      background-size: 400% 400%;
+      animation: gradientBG 15s ease infinite;
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 20px;
+      color: #fff;
+      overflow-x: hidden;
+    }
+
+    @keyframes gradientBG {
+      0% { background-position: 0% 50%; }
+      50% { background-position: 100% 50%; }
+      100% { background-position: 0% 50%; }
+    }
+
+    .game-card {
+      background: rgba(255, 255, 255, 0.07);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border: 1.5px solid rgba(244, 63, 94, 0.45);
+      border-radius: 28px;
+      padding: 28px 20px;
+      max-width: 540px;
+      width: 100%;
+      text-align: center;
+      box-shadow: 0 30px 60px rgba(0, 0, 0, 0.6);
+    }
+
+    .level-tag {
+      display: inline-block;
+      background: linear-gradient(135deg, #be123c, #881337);
+      padding: 6px 16px;
+      border-radius: 20px;
+      font-size: 0.85rem;
+      font-weight: bold;
+      margin-bottom: 12px;
+      box-shadow: 0 0 15px rgba(225, 29, 72, 0.6);
+      animation: pulse 1.8s infinite;
+    }
+
+    @keyframes pulse {
+      0% { transform: scale(1); }
+      50% { transform: scale(1.03); }
+      100% { transform: scale(1); }
+    }
+
+    h1 {
+      font-size: 1.8rem;
+      margin-bottom: 8px;
+      background: linear-gradient(135deg, #fda4af, #f43f5e);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      font-weight: 800;
+      letter-spacing: 1px;
+    }
+
+    .desc-box {
+      background: rgba(0, 0, 0, 0.4);
+      border: 1px dashed rgba(244, 63, 94, 0.5);
+      border-radius: 14px;
+      padding: 14px;
+      margin-bottom: 18px;
+      font-size: 0.85rem;
+      color: #f1f5f9;
+      line-height: 1.6;
+      text-align: left;
+    }
+
+    .status-bar {
+      display: flex;
+      justify-content: space-around;
+      margin-bottom: 15px;
+      font-size: 0.95rem;
+      font-weight: bold;
+      color: #fda4af;
+    }
+
+    .input-group { 
+      display: flex; 
+      justify-content: center; 
+      gap: 6px; 
+      margin-bottom: 18px; 
+    }
+
+    .input-group input {
+      width: 38px; 
+      height: 50px; 
+      font-size: 1.4rem; 
+      text-align: center;
+      border-radius: 12px; 
+      border: 2px solid rgba(244, 63, 94, 0.7); 
+      background: rgba(255, 255, 255, 0.95);
+      color: #0f172a; 
+      font-weight: 800; 
+      outline: none; 
+    }
+
+    .btn {
+      background: linear-gradient(135deg, #e11d48, #9f1239);
+      color: white; 
+      border: none; 
+      padding: 12px 28px;
+      font-size: 1rem; 
+      font-weight: bold; 
+      border-radius: 30px; 
+      cursor: pointer;
+      width: 100%;
+      box-shadow: 0 8px 20px rgba(225, 29, 72, 0.5);
+      transition: transform 0.2s ease;
+    }
+
+    .btn:active { transform: scale(0.98); }
+
+    .history {
+      margin-top: 18px; 
+      max-height: 250px; 
+      overflow-y: auto; 
+      text-align: left;
+      background: rgba(0, 0, 0, 0.5); 
+      padding: 12px; 
+      border-radius: 16px;
+    }
+
+    .history-item {
+      padding: 10px 0;
+      border-bottom: 1px solid rgba(255,255,255,0.08); 
+      font-size: 0.85rem;
+    }
+
+    .signal-container {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 6px;
+    }
+
+    .badge-signal {
+      background: rgba(255, 255, 255, 0.1);
+      color: #ffeaa7; padding: 3px 8px; border-radius: 8px; font-weight: bold; font-size: 0.75rem;
+      border: 1px solid rgba(255, 234, 167, 0.2);
+    }
+
+    .overlay {
+      display: none; 
+      position: fixed; 
+      top: 0; left: 0; 
+      width: 100%; height: 100%;
+      background: rgba(15, 23, 42, 0.95); 
+      justify-content: center; 
+      align-items: center; 
+      z-index: 100;
+      backdrop-filter: blur(15px);
+    }
+
+    .reward-card {
+      background: #ffffff; 
+      color: #1e293b; 
+      padding: 30px 22px;
+      border-radius: 28px; 
+      max-width: 420px; 
+      width: 90%; 
+      text-align: center;
+      animation: popIn 0.5s ease-out;
+      box-shadow: 0 25px 50px rgba(0, 0, 0, 0.5);
+    }
+
+    @keyframes popIn {
+      from { opacity: 0; transform: scale(0.8); }
+      to { opacity: 1; transform: scale(1); }
+    }
+
+    .reward-card h2 { color: #e11d48; margin-bottom: 10px; }
+  </style>
+</head>
+<body>
+
+  <div class="game-card">
+    <div class="level-tag">😈 NUMBER DEVIL - LEVEL 6</div>
+
+    <h1>三重迷霧 (Triple Fog)</h1>
+    
+    <div class="desc-box">
+      ✨ <strong>關卡規則：</strong><br>
+      請解譯 <strong>7 位數字（0~9，可重複）</strong>。<br>
+      ⚠️ <strong>三重迷霧：</strong>每次比對給出 <strong>3 組訊號（1 真實、2 智慧偽謊言）</strong>，順序隨機打亂。<br>
+      🔒 <strong>絕對一致原則：</strong>相同的輸入永遠固定對應同一組 3 訊號與謊言組合！
+    </div>
+
+    <div class="status-bar">
+      <span>🎯 嘗試次數：<span id="attemptCountDisplay" style="color:#fbbf24;">0</span> 次</span>
+      <span>⏱️ 耗費時間：<span id="timerDisplay" style="color:#fbbf24;">00:00</span></span>
+    </div>
+
+    <div class="input-group" id="inputGroup"></div>
+
+    <button class="btn" onclick="checkCode()">破譯星陣 🚀</button>
+
+    <div class="history" id="history">
+      <div style="text-align:center; color:#cbd5e1; font-size:0.85rem;">請輸入 7 位數開始破解 Level 6！</div>
+    </div>
+  </div>
+
+  <!-- 通關彈窗 -->
+  <div class="overlay" id="rewardOverlay">
+    <div class="reward-card">
+      <h2>🏆 Level 6 破譯成功！</h2>
+      <p style="font-weight: bold; color: #e11d48; margin-top: 5px;">【密碼解答：<span id="secretCodeDisplay"></span>】</p>
+      <p id="modalDesc" style="margin: 15px 0; color: #475569; line-height: 1.6;"></p>
+      <button class="btn" onclick="location.reload()">重新挑戰 🔄</button>
+    </div>
+  </div>
+
+  <script>
+    let attemptsCount = 0;
+    let startTime = Date.now();
+    let timerInterval = null;
+
+    let target = '';
+    for (let i = 0; i < 7; i++) {
+      target += Math.floor(Math.random() * 10).toString();
+    }
+
+    let signalCache = {};
+    let historyData = [];
+
+    function startTimer() {
+      timerInterval = setInterval(() => {
+        const elapsedSeconds = Math.floor((Date.now() - startTime) / 1000);
+        const mins = String(Math.floor(elapsedSeconds / 60)).padStart(2, '0');
+        const secs = String(elapsedSeconds % 60).padStart(2, '0');
+        document.getElementById('timerDisplay').innerText = `${mins}:${secs}`;
+      }, 1000);
+    }
+
+    function renderInputs() {
+      const group = document.getElementById('inputGroup');
+      group.innerHTML = '';
+      for (let i = 0; i < 7; i++) {
+        const input = document.createElement('input');
+        input.type = 'tel';
+        input.maxLength = 1;
+        input.className = 'code-input';
+
+        input.addEventListener('keyup', (e) => {
+          const inputs = document.querySelectorAll('.code-input');
+          if (e.key !== 'Backspace' && input.value.length === 1 && i < inputs.length - 1) {
+            inputs[i + 1].focus();
+          }
+        });
+
+        input.addEventListener('keydown', (e) => {
+          const inputs = document.querySelectorAll('.code-input');
+          if (e.key === 'Backspace') {
+            if (input.value === '' && i > 0) {
+              inputs[i - 1].focus();
+            } else {
+              input.value = '';
+            }
+          } else if (e.key === 'Enter') {
+            checkCode();
+          }
+        });
+
+        group.appendChild(input);
+      }
+      setTimeout(() => { group.querySelector('input')?.focus(); }, 100);
+    }
+
+    function calculateAB(guess, targetStr) {
+      let a = 0, b = 0;
+      const guessArr = guess.split('');
+      const targetArr = targetStr.split('');
+      const targetUsed = new Array(7).fill(false);
+      const guessUsed = new Array(7).fill(false);
+
+      for (let i = 0; i < 7; i++) {
+        if (guessArr[i] === targetArr[i]) {
+          a++;
+          targetUsed[i] = true;
+          guessUsed[i] = true;
+        }
+      }
+      for (let i = 0; i < 7; i++) {
+        if (!guessUsed[i]) {
+          for (let j = 0; j < 7; j++) {
+            if (!targetUsed[j] && guessArr[i] === targetArr[j]) {
+              b++;
+              targetUsed[j] = true;
+              break;
+            }
+          }
+        }
+      }
+      return { a, b };
+    }
+
+    function generateSmartLie(guess, trueResult, avoidResults = []) {
+      let fakeTarget = '';
+      let fakeResult = { a: 0, b: 0 };
+      let valid = false;
+
+      for (let retry = 0; retry < 50; retry++) {
+        fakeTarget = '';
+        for (let i = 0; i < 7; i++) fakeTarget += Math.floor(Math.random() * 10).toString();
+        
+        fakeResult = calculateAB(guess, fakeTarget);
+
+        const isSameAsTrue = (fakeResult.a === trueResult.a && fakeResult.b === trueResult.b);
+        const isDuplicate = avoidResults.some(r => r.a === fakeResult.a && r.b === fakeResult.b);
+
+        if (!isSameAsTrue && !isDuplicate) {
+          valid = true;
+          break;
+        }
+      }
+
+      if (!valid) {
+        fakeResult.a = (trueResult.a + (avoidResults.length + 2)) % 7;
+        fakeResult.b = (trueResult.b + 1) % 7;
+      }
+
+      return fakeResult;
+    }
+
+    function checkCode() {
+      const inputs = document.querySelectorAll('.code-input');
+      let guess = '';
+      inputs.forEach(input => guess += input.value);
+
+      if (guess.length !== 7 || !/^\d{7}$/.test(guess)) {
+        alert('請輸入完整的 7 位數字！');
+        return;
+      }
+
+      attemptsCount++;
+      document.getElementById('attemptCountDisplay').innerText = attemptsCount;
+
+      let signals;
+      if (signalCache[guess]) {
+        signals = signalCache[guess];
+      } else {
+        const realResult = calculateAB(guess, target);
+        const lie1 = generateSmartLie(guess, realResult, []);
+        const lie2 = generateSmartLie(guess, realResult, [lie1]);
+
+        signals = [
+          { ...realResult, type: 'real' },
+          { ...lie1, type: 'lie' },
+          { ...lie2, type: 'lie' }
+        ];
+
+        signals.sort(() => Math.random() - 0.5);
+        signalCache[guess] = signals;
+      }
+
+      const realResult = signals.find(s => s.type === 'real');
+
+      historyData.unshift({ guess, signals });
+      renderHistory();
+
+      inputs.forEach(input => input.value = '');
+      inputs[0].focus();
+
+      if (realResult.a === 7) {
+        clearInterval(timerInterval);
+        const totalSeconds = Math.floor((Date.now() - startTime) / 1000);
+        const finalMins = Math.floor(totalSeconds / 60);
+        const finalSecs = totalSeconds % 60;
+        
+        let timeString = (finalMins > 0) ? `${finalMins} 分 ${finalSecs} 秒` : `${finalSecs} 秒`;
+
+        document.getElementById('secretCodeDisplay').innerText = target;
+        document.getElementById('modalDesc').innerText = `太強了！你共花了 ${attemptsCount} 次嘗試，耗時 ${timeString}，看穿了 Level 6 的三重迷霧！`;
+        
+        setTimeout(() => {
+          document.getElementById('rewardOverlay').style.display = 'flex';
+        }, 300);
+      }
+    }
+
+    function renderHistory() {
+      const historyDiv = document.getElementById('history');
+      let html = '';
+      historyData.forEach((item, index) => {
+        html += `
+          <div class="history-item">
+            <strong>第 ${historyData.length - index} 次：</strong> <span style="color:#ffeaa7; font-weight:bold;">${item.guess}</span>
+            <div class="signal-container">
+              <span class="badge-signal">訊號 A：${item.signals[0].a}A ${item.signals[0].b}B</span>
+              <span class="badge-signal" style="color:#ff7675;">訊號 B：${item.signals[1].a}A ${item.signals[1].b}B</span>
+              <span class="badge-signal" style="color:#fd79a8;">訊號 C：${item.signals[2].a}A ${item.signals[2].b}B</span>
+            </div>
+          </div>
+        `;
+      });
+      historyDiv.innerHTML = html;
+    }
+
+    renderInputs();
+    startTimer();
+  </script>
+</body>
+</html>
